@@ -1,0 +1,141 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  WON
+  CLOSED
+  ARCHIVED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Project {
+  id               String         @id @default(uuid())
+  title            String
+  slug             String         @unique
+  shortDescription String
+  overview         String         @db.Text
+  challenge        String         @db.Text
+  solution         String         @db.Text
+  outcome          String         @db.Text
+  technologies     String[]       // Array of technology names
+  coverImage       String         // Cloudinary URL
+  coverImageId     String?        // Cloudinary Public ID for deletion
+  liveUrl          String?
+  repositoryUrl    String?
+  featured         Boolean        @default(false)
+  published        Boolean        @default(false)
+  order            Int            @default(0)
+  publishedAt      DateTime?
+  images           ProjectImage[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([published, featured])
+  @@index([order])
+  @@map("projects")
+}
+
+model ProjectImage {
+  id        String   @id @default(uuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url       String   // Cloudinary secure URL
+  publicId  String   // Cloudinary public ID for deletion
+  caption   String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+  @@index([order])
+  @@map("project_images")
+}
+
+model Service {
+  id               String   @id @default(uuid())
+  title            String
+  slug             String   @unique
+  shortDescription String
+  description      String   @db.Text
+  deliverables     String[] // e.g. ["Full-stack web application", "Custom API integration"]
+  icon             String?  // Identifier for UI icon
+  order            Int      @default(0)
+  published        Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([published, order])
+  @@map("services")
+}
+
+model Testimonial {
+  id         String   @id @default(uuid())
+  clientName String
+  clientRole String
+  company    String
+  avatarUrl  String?
+  avatarId   String?  // Cloudinary public ID
+  content    String   @db.Text
+  rating     Int      @default(5)
+  featured   Boolean  @default(true)
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([featured, order])
+  @@map("testimonials")
+}
+
+model Inquiry {
+  id                     String        @id @default(uuid())
+  name                   String
+  email                  String
+  phone                  String?
+  businessName           String?
+  serviceInterest        String
+  budgetRange            String
+  desiredTimeline        String
+  message                String        @db.Text
+  preferredContactMethod String        @default("Email")
+  status                 InquiryStatus @default(NEW)
+  notes                  String?       @db.Text
+  ipAddress              String?
+  userAgent              String?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@map("inquiries")
+}
+
+model SiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}

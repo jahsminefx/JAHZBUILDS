@@ -1,0 +1,9 @@
+{
+  "name": "jahzbuilds",
+  "description": "JahzBuilds engineering portfolio, case studies, Academy waitlist, and admin CMS",
+  "scripts": {
+    "dokku": {
+      "predeploy": "npm --prefix server run prisma:deploy"
+    }
+  }
+}
