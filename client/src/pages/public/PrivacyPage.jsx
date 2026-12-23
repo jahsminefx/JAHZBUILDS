@@ -9,6 +9,7 @@ export function PrivacyPage() {
       <SEO
         title="Privacy Policy"
         description="Privacy policy and data protection practices for JahzBuilds."
+        canonical="https://jahzbuilds.com/privacy"
       />
 
       <section className="py-16 sm:py-24">

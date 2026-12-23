@@ -26,6 +26,25 @@ export function WorkPage() {
       <SEO
         title="Portfolio & Case Studies"
         description="Explore technical case studies of web applications and custom platforms engineered by Jahsmine Aninta."
+        canonical="https://jahzbuilds.com/work"
+        schema={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              name: 'Portfolio & Case Studies — JahzBuilds',
+              url: 'https://jahzbuilds.com/work',
+              description: 'Selected full-stack engineering projects and case studies by Jahsmine Aninta.'
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jahzbuilds.com/' },
+                { '@type': 'ListItem', position: 2, name: 'Work', item: 'https://jahzbuilds.com/work' }
+              ]
+            }
+          ]
+        }}
       />
 
       <section className="py-16 sm:py-24">

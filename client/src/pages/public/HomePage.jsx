@@ -21,21 +21,49 @@ export function HomePage() {
   const { data: testimonials } = usePublicTestimonials();
   const { data: settings } = useSiteSettings();
 
+  const socialLinks = [
+    settings?.github_url,
+    settings?.linkedin_url,
+    settings?.twitter_url
+  ].filter(Boolean);
+
   return (
     <>
       <SEO
         title="Modern websites for growing businesses"
-        description="High-performance web applications, scalable backends, and bespoke digital platforms engineered by Jahsmine Aninta."
+        description={settings?.hero_subheadline || 'High-performance web applications, scalable backends, and bespoke digital platforms engineered by Jahsmine Aninta.'}
+        canonical="https://jahzbuilds.com/"
         schema={{
-          "@context": "https://schema.org",
-          "@type": "ProfessionalService",
-          "name": "JahzBuilds",
-          "description": "High-performance web applications and bespoke digital platforms.",
-          "url": "https://jahzbuilds.com",
-          "founder": {
-            "@type": "Person",
-            "name": "Jahsmine Aninta"
-          }
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              '@id': 'https://jahzbuilds.com/#website',
+              name: 'JahzBuilds',
+              url: 'https://jahzbuilds.com',
+              description: 'Modern websites for growing businesses engineered by Jahsmine Aninta.'
+            },
+            {
+              '@type': 'ProfessionalService',
+              '@id': 'https://jahzbuilds.com/#business',
+              name: 'JahzBuilds',
+              url: 'https://jahzbuilds.com',
+              logo: 'https://jahzbuilds.com/JahzBuildslogo.png',
+              image: 'https://jahzbuilds.com/og-image.png',
+              description: 'High-performance web applications, scalable APIs, and bespoke digital platforms.',
+              founder: { '@id': 'https://jahzbuilds.com/#founder' },
+              ...(socialLinks.length ? { sameAs: socialLinks } : {})
+            },
+            {
+              '@type': 'Person',
+              '@id': 'https://jahzbuilds.com/#founder',
+              name: 'Jahsmine Aninta',
+              alternateName: 'Jahz',
+              jobTitle: 'Full-Stack Engineer & Founder',
+              url: 'https://jahzbuilds.com/about',
+              ...(socialLinks.length ? { sameAs: socialLinks } : {})
+            }
+          ]
         }}
       />
 

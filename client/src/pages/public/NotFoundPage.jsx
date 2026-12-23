@@ -7,7 +7,7 @@ import { SEO } from '../../components/common/SEO.jsx';
 export function NotFoundPage() {
   return (
     <>
-      <SEO title="Page Not Found" description="The requested page could not be found." />
+      <SEO title="Page Not Found" description="The requested page could not be found." noindex />
       <section className="py-24 sm:py-36 text-center">
         <Container size="narrow" className="space-y-6">
           <div className="w-16 h-16 rounded-2xl bg-blue-50 text-brand-blue font-extrabold text-2xl flex items-center justify-center mx-auto border border-blue-100">

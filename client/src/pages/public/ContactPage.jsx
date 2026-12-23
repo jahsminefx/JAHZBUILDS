@@ -22,6 +22,25 @@ export function ContactPage() {
       <SEO
         title="Start a Project"
         description="Get in touch with Jahsmine Aninta to discuss your web application, MVP, or custom platform project."
+        canonical="https://jahzbuilds.com/contact"
+        schema={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'ContactPage',
+              name: 'Start a Project — JahzBuilds',
+              url: 'https://jahzbuilds.com/contact',
+              description: 'Contact Jahsmine Aninta to discuss web applications, MVPs, or custom platform engineering.'
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jahzbuilds.com/' },
+                { '@type': 'ListItem', position: 2, name: 'Contact', item: 'https://jahzbuilds.com/contact' }
+              ]
+            }
+          ]
+        }}
       />
 
       <section className="py-16 sm:py-24">

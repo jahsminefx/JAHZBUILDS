@@ -13,6 +13,7 @@ import { getActiveMediaProvider } from './services/media.service.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { handleProjectCrawlerMeta, isSocialCrawler } from './middleware/crawlerMeta.js';
+import { renderSeoIndexHtml } from './middleware/seoMeta.js';
 
 // Route Imports
 import authRoutes from './routes/auth.routes.js';
@@ -34,6 +35,31 @@ const hasBuiltClient = () => fs.existsSync(clientIndexHtml);
 
 // Trust proxy for Dokku / Nginx / Cloudflare
 app.set('trust proxy', env.TRUST_PROXY);
+
+// Canonical redirect: www.jahzbuilds.com -> jahzbuilds.com (production only)
+if (env.NODE_ENV === 'production') {
+  let canonicalHost = '';
+  let canonicalOrigin = '';
+  try {
+    const parsedClient = new URL(env.CLIENT_URL);
+    canonicalHost = parsedClient.hostname.toLowerCase();
+    canonicalOrigin = parsedClient.origin;
+  } catch {
+    canonicalHost = '';
+  }
+
+  if (canonicalHost && !canonicalHost.startsWith('www.')) {
+    app.use((req, res, next) => {
+      if (req.path.startsWith('/.well-known/') || req.path === '/health') {
+        return next();
+      }
+      if (req.hostname && req.hostname.toLowerCase() === `www.${canonicalHost}`) {
+        return res.redirect(301, `${canonicalOrigin}${req.originalUrl}`);
+      }
+      return next();
+    });
+  }
+}
 
 // Build Content-Security-Policy connectSrc allowlist
 const connectSrcOrigins = ["'self'", 'https://api.cloudinary.com'];
@@ -260,12 +286,21 @@ app.use((req, res, next) => {
   return clientRootStaticMiddleware(req, res, next);
 });
 
-app.get('*', (req, res, next) => {
+app.get('*', async (req, res, next) => {
   if (!hasBuiltClient() || req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
     return next();
   }
-  res.setHeader('Cache-Control', 'no-cache');
-  return res.sendFile(clientIndexHtml);
+  try {
+    const { statusCode, html } = await renderSeoIndexHtml({
+      req,
+      indexHtmlPath: clientIndexHtml
+    });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.status(statusCode).send(html);
+  } catch (err) {
+    return next(err);
+  }
 });
 
 // Global Error Handler

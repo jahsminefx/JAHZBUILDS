@@ -262,6 +262,47 @@ export function TrainingPage() {
         title="JahzBuilds Academy — Live Online Web Training"
         description="Build real websites with AI without skipping the foundations. A practical 6-week live programme for students, beginners, and creators."
         canonical="https://jahzbuilds.com/training"
+        image="https://jahzbuilds.com/og-training.png"
+        imageAlt="JahzBuilds Academy — Live Online AI Web Training"
+        schema={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Course',
+              name: 'JahzBuilds Academy — Build Real Websites with AI',
+              description: 'A practical 6-week live online programme teaching AI-assisted web development alongside HTML, CSS, JavaScript, React, Git, and deployment fundamentals.',
+              url: 'https://jahzbuilds.com/training',
+              provider: {
+                '@type': 'Organization',
+                name: 'JahzBuilds',
+                sameAs: 'https://jahzbuilds.com'
+              },
+              instructor: {
+                '@type': 'Person',
+                name: 'Jahsmine Aninta',
+                url: 'https://jahzbuilds.com/about'
+              }
+            },
+            {
+              '@type': 'FAQPage',
+              mainEntity: faqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: faq.answer
+                }
+              }))
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jahzbuilds.com/' },
+                { '@type': 'ListItem', position: 2, name: 'Training', item: 'https://jahzbuilds.com/training' }
+              ]
+            }
+          ]
+        }}
       />
 
       {/* 1. HERO SECTION */}

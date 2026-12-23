@@ -70,7 +70,10 @@ export const env = {
   BREVO_API_KEY: process.env.BREVO_API_KEY || '',
   BREVO_SENDER_EMAIL: process.env.BREVO_SENDER_EMAIL || 'notifications@jahzbuilds.com',
   BREVO_SENDER_NAME: process.env.BREVO_SENDER_NAME || 'JahzBuilds',
-  ADMIN_NOTIFICATION_EMAIL: process.env.ADMIN_NOTIFICATION_EMAIL || 'jahsmine@example.com'
+  ADMIN_NOTIFICATION_EMAIL: process.env.ADMIN_NOTIFICATION_EMAIL || 'jahsmine@example.com',
+
+  // Optional SEO verification
+  GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION || ''
 };
 
 const INSECURE_JWT_DEFAULTS = new Set([

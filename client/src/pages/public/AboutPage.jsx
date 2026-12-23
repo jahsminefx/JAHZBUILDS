@@ -54,6 +54,41 @@ export function AboutPage() {
       <SEO
         title="About Jahsmine Aninta"
         description="Learn more about Jahsmine Aninta ('Jahz'), full-stack engineer and founder of JahzBuilds."
+        canonical="https://jahzbuilds.com/about"
+        type="profile"
+        image={portraitUrl || 'https://jahzbuilds.com/og-image.png'}
+        imageAlt="Jahsmine Aninta, founder of JahzBuilds"
+        schema={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'ProfilePage',
+              name: 'About Jahsmine Aninta — JahzBuilds',
+              url: 'https://jahzbuilds.com/about',
+              mainEntity: {
+                '@type': 'Person',
+                name: 'Jahsmine Aninta',
+                alternateName: 'Jahz',
+                jobTitle: 'Full-Stack Engineer & Founder',
+                url: 'https://jahzbuilds.com/about',
+                worksFor: {
+                  '@type': 'Organization',
+                  name: 'JahzBuilds',
+                  url: 'https://jahzbuilds.com'
+                },
+                ...(portraitUrl ? { image: portraitUrl } : {}),
+                sameAs: [githubUrl, linkedinUrl, twitterUrl].filter(Boolean)
+              }
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jahzbuilds.com/' },
+                { '@type': 'ListItem', position: 2, name: 'About', item: 'https://jahzbuilds.com/about' }
+              ]
+            }
+          ]
+        }}
       />
 
       {/* Hero Section */}

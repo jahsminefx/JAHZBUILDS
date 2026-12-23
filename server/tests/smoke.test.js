@@ -76,16 +76,54 @@ async function runTests() {
       }
     });
 
-    // 3. Built SPA Static Serving (when client/dist exists)
+    // 3. Built SPA Static Serving & Server-Side SEO Injection (when client/dist exists)
     if (fs.existsSync(clientIndexPath)) {
-      await test('GET / and /training serve built React SPA index.html (HTTP 200)', async () => {
-        for (const route of ['/', '/training']) {
-          const res = await fetch(`${BASE_URL}${route}`, { redirect: 'manual' });
-          if (res.status !== 200) throw new Error(`${route} returned status ${res.status}`);
-          const html = await res.text();
-          if (!html.toLowerCase().includes('<!doctype html>') || !html.includes('<div id="root"')) {
-            throw new Error(`${route} did not return SPA index.html`);
-          }
+      await test('GET / returns HTTP 200 with full SSR SEO tags, canonical, OG image, and JSON-LD', async () => {
+        const res = await fetch(`${BASE_URL}/`, { redirect: 'manual' });
+        if (res.status !== 200) throw new Error(`/ returned status ${res.status}`);
+        const html = await res.text();
+        const titleCount = (html.match(/<title>/gi) || []).length;
+        if (titleCount !== 1) throw new Error(`Expected exactly 1 <title>, found ${titleCount}`);
+        if (!html.includes('og:title') || !html.includes('og-image.png') || !html.includes('rel="canonical"') || !html.includes('application/ld+json')) {
+          throw new Error('Missing expected SSR SEO tags on /');
+        }
+        if (!html.includes('<div id="root"')) throw new Error('Missing SPA root div on /');
+      });
+
+      await test('GET /training returns HTTP 200 with Academy SEO, og-training.png, canonical, and FAQPage schema', async () => {
+        const res = await fetch(`${BASE_URL}/training`, { redirect: 'manual' });
+        if (res.status !== 200) throw new Error(`/training returned status ${res.status}`);
+        const html = await res.text();
+        if (!html.includes('JahzBuilds Academy') || !html.includes('og-training.png') || !html.includes('/training"')) {
+          throw new Error('Missing Academy SEO tags on /training');
+        }
+        if (!html.includes('FAQPage')) throw new Error('Missing FAQPage JSON-LD on /training');
+      });
+
+      await test('GET /about returns HTTP 200 with Jahsmine Aninta profile SEO and canonical', async () => {
+        const res = await fetch(`${BASE_URL}/about`, { redirect: 'manual' });
+        if (res.status !== 200) throw new Error(`/about returned status ${res.status}`);
+        const html = await res.text();
+        if (!html.includes('Jahsmine Aninta') || !html.includes('/about"')) {
+          throw new Error('Missing profile SEO tags on /about');
+        }
+      });
+
+      await test('GET /admin/login returns HTTP 200 with noindex, nofollow', async () => {
+        const res = await fetch(`${BASE_URL}/admin/login`, { redirect: 'manual' });
+        if (res.status !== 200) throw new Error(`/admin/login returned status ${res.status}`);
+        const html = await res.text();
+        if (!html.includes('noindex, nofollow')) {
+          throw new Error('Admin login page is missing noindex, nofollow');
+        }
+      });
+
+      await test('GET /nonexistent-seo-test-404 returns true HTTP 404 with noindex, nofollow', async () => {
+        const res = await fetch(`${BASE_URL}/nonexistent-seo-test-404`, { redirect: 'manual' });
+        if (res.status !== 404) throw new Error(`Expected 404, got ${res.status}`);
+        const html = await res.text();
+        if (!html.includes('noindex, nofollow')) {
+          throw new Error('404 page is missing noindex, nofollow');
         }
       });
 
@@ -96,8 +134,8 @@ async function runTests() {
         });
         if (res.status !== 200) throw new Error(`Expected 200 SPA HTML, got ${res.status}`);
         const html = await res.text();
-        if (!html.includes('<div id="root"')) {
-          throw new Error('Browser request to /work/:slug did not receive SPA HTML');
+        if (!html.includes('<div id="root"') || !html.includes('NexusCommerce Platform')) {
+          throw new Error('Browser request to /work/:slug did not receive SEO-injected SPA HTML');
         }
       });
     }

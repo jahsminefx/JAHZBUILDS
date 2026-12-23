@@ -52,7 +52,7 @@ export function AdminLoginPage() {
 
   return (
     <>
-      <SEO title="Admin Login" description="JahzBuilds administration portal" />
+      <SEO title="Admin Login" description="JahzBuilds administration portal" noindex />
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200/90 shadow-card p-8 sm:p-10 space-y-6">
           <div className="text-center space-y-3">

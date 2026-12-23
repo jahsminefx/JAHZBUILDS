@@ -35,16 +35,19 @@ export function CaseStudyPage() {
 
   if (error || !project) {
     return (
-      <Container size="narrow" className="py-24 text-center">
-        <h2 className="text-2xl font-bold text-ink-900 mb-3">Case study not found</h2>
-        <p className="text-surface-muted mb-8">
-          The requested project might have been moved or is currently in draft mode.
-        </p>
-        <Button to="/work" variant="primary">
-          <ArrowLeft className="w-4 h-4 mr-1.5" />
-          Back to portfolio
-        </Button>
-      </Container>
+      <>
+        <SEO title="Case Study Not Found" description="The requested case study could not be found." noindex />
+        <Container size="narrow" className="py-24 text-center">
+          <h2 className="text-2xl font-bold text-ink-900 mb-3">Case study not found</h2>
+          <p className="text-surface-muted mb-8">
+            The requested project might have been moved or is currently in draft mode.
+          </p>
+          <Button to="/work" variant="primary">
+            <ArrowLeft className="w-4 h-4 mr-1.5" />
+            Back to portfolio
+          </Button>
+        </Container>
+      </>
     );
   }
 
@@ -53,13 +56,53 @@ export function CaseStudyPage() {
     crop: 'limit'
   });
 
+  const canonicalUrl = `https://jahzbuilds.com/work/${project.slug}`;
+
   return (
     <>
       <SEO
         title={project.title}
         description={project.shortDescription}
+        canonical={canonicalUrl}
         image={project.coverImage}
+        imageAlt={`${project.title} case study preview`}
         type="article"
+        schema={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Article',
+              headline: project.title,
+              description: project.shortDescription,
+              image: project.coverImage,
+              url: canonicalUrl,
+              mainEntityOfPage: canonicalUrl,
+              author: {
+                '@type': 'Person',
+                name: 'Jahsmine Aninta',
+                url: 'https://jahzbuilds.com/about'
+              },
+              publisher: {
+                '@type': 'Organization',
+                name: 'JahzBuilds',
+                logo: {
+                  '@type': 'ImageObject',
+                  url: 'https://jahzbuilds.com/JahzBuildslogo.png'
+                }
+              },
+              ...(project.publishedAt ? { datePublished: project.publishedAt } : {}),
+              ...(project.updatedAt ? { dateModified: project.updatedAt } : {})
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jahzbuilds.com/' },
+                { '@type': 'ListItem', position: 2, name: 'Work', item: 'https://jahzbuilds.com/work' },
+                { '@type': 'ListItem', position: 3, name: project.title, item: canonicalUrl }
+              ]
+            }
+          ]
+        }}
       />
 
       <article className="py-12 sm:py-20">
