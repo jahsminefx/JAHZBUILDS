@@ -12,6 +12,20 @@ const nodeEnv = process.env.NODE_ENV || 'development';
 const rawClientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
 const rawApiUrl = process.env.API_URL || (nodeEnv === 'production' ? rawClientUrl : 'http://localhost:5000');
 
+function normalizeR2AccountId(raw = '') {
+  const trimmed = String(raw).trim();
+  if (!trimmed) return '';
+  const withoutProtocol = trimmed.replace(/^https?:\/\//i, '');
+  const host = withoutProtocol.split('/')[0];
+  return host.replace(/\.[a-z0-9-]+\.r2\.cloudflarestorage\.com$/i, '').replace(/\.r2\.cloudflarestorage\.com$/i, '');
+}
+
+function normalizeR2PublicUrl(raw = '') {
+  const trimmed = String(raw).trim().replace(/\/$/, '');
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 export const env = {
   NODE_ENV: nodeEnv,
   PORT: parseInt(process.env.PORT || '5000', 10),
@@ -36,11 +50,11 @@ export const env = {
   MEDIA_PROVIDER: (process.env.MEDIA_PROVIDER || '').trim().toLowerCase(),
 
   // Cloudflare R2 (S3-compatible object storage)
-  R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID || '',
+  R2_ACCOUNT_ID: normalizeR2AccountId(process.env.R2_ACCOUNT_ID),
   R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID || '',
   R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY || '',
   R2_BUCKET_NAME: process.env.R2_BUCKET_NAME || '',
-  R2_PUBLIC_URL: (process.env.R2_PUBLIC_URL || '').replace(/\/$/, ''),
+  R2_PUBLIC_URL: normalizeR2PublicUrl(process.env.R2_PUBLIC_URL),
 
   // Cloudflare Images (optional direct CDN upload)
   CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID || '',
