@@ -1,6 +1,19 @@
 {
   "name": "jahzbuilds",
   "description": "JahzBuilds engineering portfolio, case studies, Academy waitlist, and admin CMS",
+  "healthchecks": {
+    "web": [
+      {
+        "type": "startup",
+        "name": "health-check",
+        "path": "/health",
+        "content": "\"status\":\"OK\"",
+        "attempts": 10,
+        "wait": 5,
+        "timeout": 5
+      }
+    ]
+  },
   "scripts": {
     "dokku": {
       "predeploy": "npm --prefix server run prisma:deploy"
