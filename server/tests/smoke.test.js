@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import app from '../src/app.js';
 import { prisma } from '../src/config/prisma.js';
+import { closeRedis } from '../src/config/redis.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -66,7 +67,7 @@ async function runTests() {
       }
     });
 
-    // 2. Dynamic Sitemap XML
+    // 2. Dynamic Sitemap XML & AI /llms.txt
     await test('GET /sitemap.xml returns dynamic XML with /training and published projects', async () => {
       const res = await fetch(`${BASE_URL}/sitemap.xml`);
       if (res.status !== 200) throw new Error(`Status ${res.status}`);
@@ -76,28 +77,46 @@ async function runTests() {
       }
     });
 
+    await test('GET /llms.txt returns AI-readable Markdown overview of JahzBuilds', async () => {
+      const res = await fetch(`${BASE_URL}/llms.txt`);
+      if (res.status !== 200) throw new Error(`Status ${res.status}`);
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('text/plain')) throw new Error(`Unexpected content-type: ${contentType}`);
+      const text = await res.text();
+      if (!text.includes('# JahzBuilds') || !text.includes('Jahsmine Aninta') || !text.includes('/training') || !text.includes('/work/')) {
+        throw new Error('Missing expected sections in /llms.txt');
+      }
+    });
+
     // 3. Built SPA Static Serving & Server-Side SEO Injection (when client/dist exists)
     if (fs.existsSync(clientIndexPath)) {
-      await test('GET / returns HTTP 200 with full SSR SEO tags, canonical, OG image, and JSON-LD', async () => {
+      await test('GET / returns HTTP 200 with brand-first title, SSR body, canonical, OG image, and JSON-LD', async () => {
         const res = await fetch(`${BASE_URL}/`, { redirect: 'manual' });
         if (res.status !== 200) throw new Error(`/ returned status ${res.status}`);
         const html = await res.text();
         const titleCount = (html.match(/<title>/gi) || []).length;
         if (titleCount !== 1) throw new Error(`Expected exactly 1 <title>, found ${titleCount}`);
+        if (!html.includes('<title>JahzBuilds — Modern Websites')) {
+          throw new Error('Homepage <title> is not brand-first');
+        }
         if (!html.includes('og:title') || !html.includes('og-image.png') || !html.includes('rel="canonical"') || !html.includes('application/ld+json')) {
           throw new Error('Missing expected SSR SEO tags on /');
         }
-        if (!html.includes('<div id="root"')) throw new Error('Missing SPA root div on /');
+        if (!html.includes('<div id="root"') || !html.includes('<h1') || !html.includes('<nav')) {
+          throw new Error('Missing non-empty SSR semantic HTML inside #root on /');
+        }
       });
 
-      await test('GET /training returns HTTP 200 with Academy SEO, og-training.png, canonical, and FAQPage schema', async () => {
+      await test('GET /training returns HTTP 200 with Academy SEO, SSR body, og-training.png, canonical, and FAQPage schema', async () => {
         const res = await fetch(`${BASE_URL}/training`, { redirect: 'manual' });
         if (res.status !== 200) throw new Error(`/training returned status ${res.status}`);
         const html = await res.text();
         if (!html.includes('JahzBuilds Academy') || !html.includes('og-training.png') || !html.includes('/training"')) {
           throw new Error('Missing Academy SEO tags on /training');
         }
-        if (!html.includes('FAQPage')) throw new Error('Missing FAQPage JSON-LD on /training');
+        if (!html.includes('<h1') || !html.includes('FAQPage')) {
+          throw new Error('Missing SSR <h1> or FAQPage JSON-LD on /training');
+        }
       });
 
       await test('GET /about returns HTTP 200 with Jahsmine Aninta profile SEO and canonical', async () => {
@@ -486,11 +505,12 @@ async function runTests() {
 
   } finally {
     server.close();
+    await closeRedis();
     await prisma.$disconnect();
     console.log('\n======================================================');
     console.log(`  RESULTS: ${passed} passed, ${failed} failed`);
     console.log('======================================================\n');
-    if (failed > 0) process.exit(1);
+    process.exit(failed > 0 ? 1 : 0);
   }
 }
 

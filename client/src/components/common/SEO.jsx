@@ -22,10 +22,13 @@ export function SEO({
   imageHeight = 630,
   type = 'website',
   noindex = false,
+  exactTitle = false,
   schema
 }) {
   const siteTitle = 'JahzBuilds — Building your digital presence';
-  const fullTitle = title ? `${title} | JahzBuilds` : siteTitle;
+  const fullTitle = title
+    ? (exactTitle || title.includes('JahzBuilds') ? title : `${title} | JahzBuilds`)
+    : siteTitle;
 
   let canonicalUrl = canonical;
   if (!canonicalUrl) {

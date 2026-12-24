@@ -30,7 +30,8 @@ export function HomePage() {
   return (
     <>
       <SEO
-        title="Modern websites for growing businesses"
+        title="JahzBuilds — Modern Websites & Full-Stack Engineering by Jahsmine Aninta"
+        exactTitle
         description={settings?.hero_subheadline || 'High-performance web applications, scalable backends, and bespoke digital platforms engineered by Jahsmine Aninta.'}
         canonical="https://jahzbuilds.com/"
         schema={{

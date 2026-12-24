@@ -13,7 +13,7 @@ import { getActiveMediaProvider } from './services/media.service.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { handleProjectCrawlerMeta, isSocialCrawler } from './middleware/crawlerMeta.js';
-import { renderSeoIndexHtml } from './middleware/seoMeta.js';
+import { renderSeoIndexHtml, handleLlmsTxt } from './middleware/seoMeta.js';
 
 // Route Imports
 import authRoutes from './routes/auth.routes.js';
@@ -222,6 +222,9 @@ app.get('/sitemap.xml', async (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   return res.status(200).send(xml);
 });
+
+// Machine-readable overview for AI assistants and search crawlers
+app.get('/llms.txt', handleLlmsTxt);
 
 // General API Rate Limiting
 app.use('/api', apiLimiter);
